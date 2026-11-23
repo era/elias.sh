@@ -20,6 +20,9 @@
     --rust-glow: rgba(222, 165, 132, 0.4);
     --terminal-link: #83C092;       /* Softer green that complements rust colors */
 
+    /* Decorative symbols */
+    --deco-red: #D32F2F;
+
     /* Updated color scheme */
     --main-bg: #1A1A1A;            /* Dark gray instead of pure black */
     --secondary-bg: #252525;        /* Slightly lighter dark gray */
@@ -44,6 +47,7 @@ body {
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+    position: relative;
 }
 
 h1, h2, h3 {
@@ -119,6 +123,41 @@ main {
     color: var(--text-secondary);
     border-top: 1px solid var(--rust-primary);
     background-color: var(--secondary-bg);
+}
+
+/* Decorative communist symbols tiled down the page gutters */
+.deco-field {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc((100vw - 914px) / 2); /* 850px content + 2rem padding per side */
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+}
+
+.deco-field-left {
+    left: 0;
+}
+
+.deco-field-right {
+    right: 0;
+}
+
+.deco-field svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.deco-field-pattern {
+    fill: var(--deco-red);
+}
+
+@media (max-width: 1300px) {
+    .deco-field {
+        display: none;
+    }
 }
 
 /* Responsive design */
@@ -267,7 +306,32 @@ blockquote footer::before {
 </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="deco-star" viewBox="0 0 100 100">
+          <polygon points="50,5 60.6,35.4 92.8,36.1 67.1,55.6 76.5,86.4 50,68 23.5,86.4 32.9,55.6 7.2,36.1 39.4,35.4" />
+        </symbol>
+        <symbol id="deco-hammer-sickle" viewBox="0 0 550 550">
+          <g transform="translate(18 -824)">
+            <path d="m 157.54301,922.36336 -16.97149,16.9707 -45.256019,45.2539 -56.570993,56.57034 62.227502,62.2246 56.571,-56.5684 299.82842,299.8124 a 32.001491,31.999993 0 0 0 45.25601,0 32.001491,31.999993 0 0 0 0,-45.2539 l -299.82646,-299.8143 16.9715,-16.97074 50.91448,-50.91015 z" />
+            <path d="m 255.989,844.0001 c 0,0 168.00781,127.99997 168.00783,256 C 423.99684,1164 367.99425,1236 271.98975,1236 c -64.00296,0 -104.24119,-47.7637 -104.24119,-47.7637 l -11.31302,11.3125 a 16.000745,15.999996 0 0 0 -22.62801,0 16.000745,15.999996 0 0 0 -2.47863,3.2227 32.001491,31.999993 0 0 0 -31.464359,8.0918 32.001491,31.999993 0 0 0 -9.330512,21.5449 C 65.101725,1246.1605 22.969246,1272.9834 4.2643862,1308 l 0.029298,0.029 A 32.001491,31.999993 0 0 0 4.2643862,1340 32.001491,31.999993 0 0 0 47.979313,1351.7129 c 35.025561,-18.708 61.854737,-60.8518 75.605087,-86.2813 a 32.001491,31.999993 0 0 0 21.53616,-9.3144 32.001491,31.999993 0 0 0 7.93201,-13.2012 c 24.51647,23.0544 71.44493,57.084 134.93792,57.084 96.00451,0 200.00932,-72 200.00932,-199.9999 0,-160.00002 -232.01081,-256 -232.01081,-256 z" />
+          </g>
+        </symbol>
+        <pattern id="deco-field-pattern" class="deco-field-pattern" width="240" height="140" patternUnits="userSpaceOnUse">
+          <use href="#deco-star" x="24" y="54" width="28" height="28" transform="rotate(-8 38 68)" />
+          <use href="#deco-hammer-sickle" x="144" y="50" width="36" height="36" transform="rotate(6 162 68)" />
+        </pattern>
+      </defs>
+    </svg>
+
+    <div class="deco-field deco-field-left" aria-hidden="true">
+      <svg><rect width="100%" height="100%" fill="url(#deco-field-pattern)" /></svg>
+    </div>
+    <div class="deco-field deco-field-right" aria-hidden="true">
+      <svg><rect width="100%" height="100%" fill="url(#deco-field-pattern)" /></svg>
+    </div>
     <main>
+      <p style="text-align: center"><img src="https://elias.sh/comunista.jpg" /></p>
       <p><img src="https://www.elias.sh/glauber.png" class="avatar-left" />
       Hi, my name is Elias, some people on the internet may know me as <a href="https://github.com/era">Era</a>.
       Nice to meet you. I create stuff for a living. And well... I am a Software Engineer.</p>
@@ -309,7 +373,7 @@ blockquote footer::before {
         {% end %}
       </ul>
       {% end %}
-      <img src="https://elias.sh/comunista.jpg" />
+      <p><img src="https://www.elias.sh/leila.jpg" /></p>
     </main>
     {{ render('template/_footer.template')}}
   </body>
