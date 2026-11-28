@@ -47,6 +47,14 @@ body {
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+body > a {
+    align-self: flex-start;
 }
 
 h1, h2, h3 {
@@ -113,6 +121,7 @@ main {
     max-width: 1000px;
     margin: 2rem auto;
     padding: 0 2rem;
+    flex: 1 0 auto;
 }
 
 .footer {
@@ -122,6 +131,7 @@ main {
     color: var(--text-secondary);
     border-top: 1px solid var(--rust-primary);
     background-color: var(--secondary-bg);
+    flex-shrink: 0;
 }
 
 /* Enhanced glitch effect with rust colors */
