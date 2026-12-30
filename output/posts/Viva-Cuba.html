@@ -1,0 +1,422 @@
+<html>
+  <head>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/a11y-dark.min.css">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+	<script>hljs.highlightAll();</script>
+<style>
+
+:root {
+    --base-font-size: 18px;
+    --heading-multiplier: 1.5;
+    
+    --main-font: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    --alt-font: 'JetBrains Mono', 'Source Code Pro', monospace;
+
+    /* Rust-themed colors - inspired by Rust orange and dark themes */
+    --rust-primary: #DEA584;        /* Rust orange/brown */
+    --rust-secondary: #B7410E;      /* Darker rust */
+    --rust-accent: #FF7F50;         /* Coral/orange accent */
+    --rust-hover: #FFA07A;          /* Light salmon */
+    --rust-visited: #CD5B45;        /* Tomato red */
+    --rust-glow: rgba(222, 165, 132, 0.4);
+    --terminal-link: #83C092;       /* Softer green that complements rust colors */
+    
+    /* Updated color scheme */
+    --main-bg: #1A1A1A;            /* Dark gray instead of pure black */
+    --secondary-bg: #252525;        /* Slightly lighter dark gray */
+    --text-primary: #E8E8E8;
+    --text-secondary: #B0B0B0;
+    --glitch-color1: #DEA584;       /* Rust color for glitch */
+    --glitch-color2: #83C092;       /* Terminal green for glitch */
+}
+
+img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+}
+
+body {
+    background-color: var(--main-bg);
+    color: var(--text-primary);
+    font-family: var(--main-font);
+    line-height: 1.7;
+    font-size: 18px;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+body > a {
+    align-self: flex-start;
+}
+
+h1, h2, h3 {
+    color: var(--text-primary);
+    font-weight: 600; /* Slightly bolder for better readability */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-family: var(--alt-font);
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    display: inline-block;
+    color: var(--rust-primary);
+}
+
+h1::after {
+    content: '_';
+    animation: blink 1s step-end infinite;
+    color: var(--rust-accent);
+    margin-left: 5px;
+}
+
+.rust-crab {
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 1.8rem;
+    animation: crab-walk 3s ease-in-out infinite;
+}
+
+@keyframes crab-walk {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(5px) rotate(-5deg); }
+    75% { transform: translateX(-5px) rotate(5deg); }
+}
+
+@keyframes blink {
+    from, to { opacity: 0; }
+    50% { opacity: 1; }
+}
+
+nav {
+    background-color: rgba(37, 37, 37, 0.95); /* Using secondary bg with transparency */
+    backdrop-filter: blur(5px);
+    padding: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid var(--rust-primary);
+}
+
+nav ul {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 2rem;
+}
+
+main {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+    flex: 1 0 auto;
+}
+
+.footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--rust-primary);
+    background-color: var(--secondary-bg);
+    flex-shrink: 0;
+}
+
+/* Enhanced glitch effect with rust colors */
+.glitch {
+    position: relative;
+}
+
+
+/* Terminal-like elements with rust theme */
+.terminal {
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--rust-primary);
+    padding: 1rem;
+    font-family: var(--main-font);
+    position: relative;
+    margin: 2rem 0;
+    border-radius: 4px;
+    box-shadow: 0 0 15px var(--rust-glow);
+}
+
+.terminal::before {
+    content: '$';
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    color: var(--rust-accent);
+    font-weight: bold;
+}
+
+.terminal p {
+    margin: 0;
+    padding-left: 1.5rem;
+    color: var(--text-secondary);
+}
+
+/* Cargo.toml style code block */
+.code-block {
+    background-color: #2D2D2D;
+    border-left: 4px solid var(--rust-primary);
+    padding: 1rem;
+    margin: 1.5rem 0;
+    font-family: var(--main-font);
+    font-size: 0.9rem;
+    overflow-x: auto;
+}
+
+.code-key { color: #83C092; }      /* Green for keys */
+.code-string { color: #D19A66; }   /* Orange for strings */
+.code-comment { color: #5C6370; }  /* Gray for comments */
+.code-number { color: #D19A66; }   /* Orange for numbers */
+
+/* Responsive design */
+@media (max-width: 768px) {
+    nav ul {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    main {
+        padding: 0 1rem;
+    }
+
+    blockquote {
+        padding: 1rem 1.25rem;
+    }
+
+    .terminal {
+        padding: 0.75rem;
+    }
+
+    .code-block {
+        padding: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .footer {
+        padding: 1.5rem 1rem;
+    }
+}
+
+a {
+    color: var(--rust-accent);
+    text-decoration: none;
+    position: relative;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    padding: 0 2px;
+}
+
+a:hover {
+    color: var(--rust-hover);
+    text-shadow: 0 0 8px var(--rust-glow);
+    background-color: rgba(222, 165, 132, 0.1);
+}
+
+/* Underline animation */
+a::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: -2px;
+    left: 0;
+    background: linear-gradient(90deg, var(--rust-accent), transparent);
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: transform 0.4s ease;
+}
+
+
+
+/* Visited links */
+a:visited {
+    color: var(--rust-visited);
+}
+
+/* Active/focused links */
+a:active, a:focus {
+    color: var(--text-primary);
+    outline: 1px dotted var(--rust-accent);
+    background-color: rgba(222, 165, 132, 0.2);
+}
+
+/* Special link styles for navigation */
+nav a {
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    border: 1px solid var(--rust-accent);
+    background-color: rgba(222, 165, 132, 0.15);
+    border-radius: 3px;
+}
+
+nav a::after {
+    display: none;
+}
+
+/* Terminal-style links */
+.terminal a {
+    color: var(--terminal-link);
+}
+
+.terminal a:hover {
+    color: #A7D8B9;
+    text-shadow: 0 0 5px rgba(131, 192, 146, 0.5);
+}
+
+.terminal a::after {
+    background: linear-gradient(90deg, var(--terminal-link), transparent);
+}
+
+.center-image {
+    display: flex;
+    justify-content: center;
+    position: relative;
+}
+
+.center-image img {
+    width: 150px;
+}
+
+blockquote {
+    font-family: var(--alt-font);
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--rust-primary);
+    background: rgba(37, 37, 37, 0.5);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    position: relative;
+    line-height: 1.8;
+    border-radius: 0 4px 4px 0;
+    box-shadow: 0 0 15px rgba(222, 165, 132, 0.1);
+    overflow: hidden;
+}
+
+blockquote::before {
+    content: '//';
+    font-family: var(--main-font);
+    font-size: 1.5rem;
+    color: var(--rust-glow);
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    line-height: 1;
+    opacity: 0.5;
+}
+
+blockquote::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 30%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rust-primary), transparent);
+}
+
+blockquote p {
+    margin: 0;
+    position: relative;
+    z-index: 1;
+}
+
+blockquote footer {
+    font-size: 0.9rem;
+    text-align: right;
+    margin-top: 1rem;
+    color: var(--rust-accent);
+    font-style: normal;
+    border: none;
+    background: none;
+}
+
+blockquote footer::before {
+    content: '— ';
+}
+
+
+img {
+    filter: brightness(0.8) contrast(1.1) sepia(0.1);
+    transition: filter 0.4s ease;
+}
+
+
+/* Rust specific status indicators */
+.status-compiling {
+    color: var(--rust-primary);
+    animation: pulse 2s infinite;
+}
+
+.status-success {
+    color: var(--terminal-link);
+}
+
+.status-error {
+    color: var(--rust-secondary);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+</style>
+  <title>Viva Cuba </title>
+  <meta property="og:title" content="Viva Cuba">
+  <meta property="og:description" content="The USA performed yet another terrorist attack; this time the target was Cuba. A
+few hours later, the President of the USA said they could perform the">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://elias.sh/posts/Viva-Cuba.html">
+  <meta property="og:image" content="https://elias.sh/comunista.jpg">
+  <meta property="og:site_name" content="Elias">
+
+  </head>
+  <body class="hack main container">
+	<a href="https://elias.sh">< back to home</a>
+	<main>
+	<h1>Viva Cuba</h1>
+	<h6>2026-12-30</h6>
+	<p>The USA performed yet another terrorist attack; this time the target was Cuba. A few hours later, the President of the USA said they could perform the same terrorist attacks in
+Mexico. The year hasn't ended and the USA has already attacked two countries in America. I said a long time ago <a href="https://www.elias.sh/posts/technology-of-the-oppressed">the world cannot trust Yankee tech</a>.
+Time is showing I was right, <a href="https://www.riotimesonline.com/the-big-read-brazil-18-november-2026/">Brazil is now a target of stronger rules to import advanced chips from the USA</a>; they also
+added Brazilian criminal organizations to their <a href="https://www.state.gov/releases/office-of-the-spokesman/2026/05/terrorist-designation-of-comando-vermelho-and-primeiro-comando-da-capital/">&quot;terrorist&quot; list</a>.
+Who can say if they will also bomb Brazil?</p>
+<p>On the other side of the planet, <a href="https://apnews.com/article/huawei-ai-chips-nvidia-superpod-technology-26ab418df1339c518483918218ffbe57">Huawei is improving its chip technology</a>, and due to the price,
+Chinese AI companies <a href="https://www.wsj.com/tech/ai/openai-anthropic-china-ai-model-competition-7ae7665b">may become very popular in the rest of the world</a>. China didn't bomb a single country or sanction any.</p>
+<p>For any country outside NATO, which side looks like a more future-proof commercial ally? The latest attack on Cuba points again to China. We as software engineers need to spend some time debunking fake news.</p>
+<p>Global North media say &quot;China cannot be trusted because they will spy on you&quot;. The company that was shown to be <a href="https://cybernews.com/security/anthropic-claude-desktop-umber-finch-tracking/">delivering spyware is Anthropic</a>,
+a Yankee company. When they were caught in the act, their excuse was the famous &quot;we are the good guys, and our mission is more important; you can trust us&quot;, or in their own words:
+it was to help them “catch account farms and people who resell access to Claude”. Their excuse is not far from their government's excuses: &quot;we can bomb other countries, because we are bringing democracy and freedom&quot;.</p>
+<p>A second topic is that &quot;Chinese models will answer with propaganda&quot;. Well, it was xAI (a Yankee company) <a href="https://www.yahoo.com/news/elon-musks-ai-company-says-132500522.html">that was caught doing the same regarding the so-called &quot;white genocide&quot; in South Africa</a>.</p>
+<p>Every time the media controlled by white people add a new &quot;reason to fear&quot; the Chinese tech, we find zero proof China is actually doing it, but we find several examples of the USA performing those actions.</p>
+<p>We cannot stop the USA's terrorist attacks, but maybe we can show the world there is an alternative. We don't need to buy Yankee tech; we don't need to fund the bombs that kill our children. Let's stop their propaganda.</p>
+	</main>
+        <div class="footer">
+      Built with <a href="https://github.com/era/tinylang">TinyLang</a> + <a href="https://github.com/era/squid">Squid</a>.
+    </div>
+
+  </body>
+</html>
