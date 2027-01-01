@@ -15,11 +15,13 @@ import argparse
 import hashlib
 import html
 import json
+import mimetypes
 import os
 import re
 import sys
 import tomllib
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,6 +69,7 @@ def load_config() -> dict[str, str]:
         "description": str(custom.get("description", "")),
         "did": str(did),
         "handle": str(custom.get("atproto_handle", "")),
+        "icon": str(custom.get("standard_icon", "")).strip(),
     }
 
 
@@ -359,6 +362,65 @@ def put_record(
     )
 
 
+def upload_blob(pds: str, token: str, data: bytes, mime: str) -> dict[str, Any]:
+    request = urllib.request.Request(
+        f"{pds}/xrpc/com.atproto.repo.uploadBlob",
+        data=data,
+        headers={
+            "Content-Type": mime,
+            "Authorization": f"Bearer {token}",
+            "User-Agent": "elias.sh-standard-site/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace").strip()
+        raise SystemExit(f"POST {pds}/xrpc/com.atproto.repo.uploadBlob: HTTP {exc.code}: {detail}")
+    except urllib.error.URLError as exc:
+        raise SystemExit(f"POST {pds}/xrpc/com.atproto.repo.uploadBlob: {exc.reason}")
+    return json.loads(raw)["blob"]
+
+
+def resolve_icon(pds: str, token: str, cfg: dict[str, str]) -> dict[str, Any] | None:
+    """Publication icon blob from standard_icon: 'avatar' or an image path."""
+    source = cfg["icon"]
+    if not source:
+        return None
+    if source == "avatar":
+        query = urllib.parse.urlencode(
+            {
+                "repo": cfg["did"],
+                "collection": "app.bsky.actor.profile",
+                "rkey": "self",
+            }
+        )
+        profile = http_json(
+            "GET", f"{pds}/xrpc/com.atproto.repo.getRecord?{query}"
+        )
+        blob = (profile or {}).get("value", {}).get("avatar")
+        if not blob:
+            raise SystemExit(
+                'standard_icon = "avatar" but the Bluesky profile has no avatar; '
+                "set standard_icon to an image path instead"
+            )
+        return blob
+    path = (ROOT / source).resolve()
+    if not path.is_file():
+        raise SystemExit(f"standard_icon: file not found: {source}")
+    data = path.read_bytes()
+    if len(data) > 1_000_000:
+        raise SystemExit(
+            f"standard_icon: {source} is {len(data)} bytes; lexicon max is 1000000"
+        )
+    mime, _ = mimetypes.guess_type(path.name)
+    if not mime or not mime.startswith("image/"):
+        raise SystemExit(f"standard_icon: {source} is not an image file")
+    return upload_blob(pds, token, data, mime)
+
+
 def publish(dry_run: bool) -> None:
     cfg = load_config()
     docs = collect_documents(cfg)
@@ -373,6 +435,7 @@ def publish(dry_run: bool) -> None:
                 "collection": PUBLICATION_COLLECTION,
                 "rkey": pub_rkey,
                 "record": pub_record,
+                **({"icon_source": cfg["icon"]} if cfg["icon"] else {}),
             },
             "documents": [
                 {
@@ -405,8 +468,15 @@ def publish(dry_run: bool) -> None:
         )
     token = session["accessJwt"]
 
+    icon = resolve_icon(pds, token, cfg)
+    if icon is not None:
+        pub_record["icon"] = icon
+
     put_record(pds, token, cfg["did"], PUBLICATION_COLLECTION, pub_rkey, pub_record)
-    print(f"publication  {publication_uri(cfg)}")
+    print(
+        f"publication  {publication_uri(cfg)}"
+        + (f"  (icon: {cfg['icon']})" if icon is not None else "")
+    )
     for doc in docs:
         put_record(
             pds, token, cfg["did"], DOCUMENT_COLLECTION, doc["rkey"], doc["record"]
