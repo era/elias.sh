@@ -14,22 +14,24 @@
     --main-font: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
     --alt-font: 'JetBrains Mono', 'Source Code Pro', monospace;
 
-    /* Rust-themed colors - inspired by Rust orange and dark themes */
-    --rust-primary: #DEA584;        /* Rust orange/brown */
-    --rust-secondary: #B7410E;      /* Darker rust */
-    --rust-accent: #FF7F50;         /* Coral/orange accent */
-    --rust-hover: #FFA07A;          /* Light salmon */
-    --rust-visited: #CD5B45;        /* Tomato red */
-    --rust-glow: rgba(222, 165, 132, 0.4);
-    --terminal-link: #83C092;       /* Softer green that complements rust colors */
-    
+    /* Blade Runner terminal palette: amber phosphor, CRT green, neon cyan */
+    --rust-primary: #FFB454;        /* Amber phosphor (headings, rules) */
+    --rust-secondary: #C2410C;      /* Burnt orange (errors) */
+    --rust-accent: #7DFFAC;         /* CRT green (links, cursor) */
+    --rust-hover: #B8FFD4;          /* Brighter phosphor */
+    --rust-visited: #B48EAD;        /* Dim neon violet */
+    --rust-glow: rgba(125, 255, 172, 0.35);
+    --terminal-link: #7DFFAC;       /* Terminal green */
+
     /* Updated color scheme */
-    --main-bg: #1A1A1A;            /* Dark gray instead of pure black */
-    --secondary-bg: #252525;        /* Slightly lighter dark gray */
-    --text-primary: #E8E8E8;
-    --text-secondary: #B0B0B0;
-    --glitch-color1: #DEA584;       /* Rust color for glitch */
-    --glitch-color2: #83C092;       /* Terminal green for glitch */
+    --main-bg: #05090D;              /* CRT tube black */
+    --secondary-bg: #0B151C;         /* Terminal panel */
+    --text-primary: #E8E2D0;         /* Warm phosphor text */
+    --text-secondary: #8A9A9A;       /* Muted telemetry */
+    --glitch-color1: #FFB454;       /* Amber phosphor for glitch */
+    --glitch-color2: #5DE4FF;       /* Neon cyan for glitch */
+    --crt-cyan: #5DE4FF;
+    --crt-pink: #FF5C8A;
 }
 
 img {
@@ -40,6 +42,11 @@ img {
 
 body {
     background-color: var(--main-bg);
+    background-image:
+        radial-gradient(ellipse at top, rgba(93, 228, 255, 0.06), transparent 60%),
+        linear-gradient(rgba(93, 228, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(93, 228, 255, 0.035) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
     color: var(--text-primary);
     font-family: var(--main-font);
     line-height: 1.7;
@@ -49,12 +56,60 @@ body {
     overflow-x: hidden;
 }
 
+/* CRT scanlines + vignette */
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+body::before {
+    z-index: 9998;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+    );
+    opacity: 0.55;
+    animation: crt-flicker 7s infinite steps(1);
+}
+
+body::after {
+    z-index: 9999;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@keyframes crt-flicker {
+    0%, 100% { opacity: 0.55; }
+    49% { opacity: 0.55; }
+    50% { opacity: 0.5; }
+    51% { opacity: 0.58; }
+    52% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    h1::after {
+        animation: none;
+    }
+}
+
+::selection {
+    background: rgba(93, 228, 255, 0.35);
+    color: #FFFFFF;
+}
+
 h1, h2, h3 {
     color: var(--text-primary);
     font-weight: 600; /* Slightly bolder for better readability */
     text-transform: uppercase;
     letter-spacing: 2px;
     font-family: var(--alt-font);
+    text-shadow: 0 0 12px rgba(255, 180, 84, 0.35);
 }
 
 h1 {
@@ -65,8 +120,14 @@ h1 {
     color: var(--rust-primary);
 }
 
+h1::before {
+    content: '> ';
+    color: var(--terminal-link);
+    opacity: 0.7;
+}
+
 h1::after {
-    content: '_';
+    content: '▌';
     animation: blink 1s step-end infinite;
     color: var(--rust-accent);
     margin-left: 5px;
@@ -91,13 +152,14 @@ h1::after {
 }
 
 nav {
-    background-color: rgba(37, 37, 37, 0.95); /* Using secondary bg with transparency */
+    background-color: rgba(11, 21, 28, 0.95); /* Using secondary bg with transparency */
     backdrop-filter: blur(5px);
     padding: 1rem;
     position: sticky;
     top: 0;
     z-index: 100;
     border-bottom: 1px solid var(--rust-primary);
+    box-shadow: 0 0 18px rgba(93, 228, 255, 0.12);
 }
 
 nav ul {
@@ -159,7 +221,7 @@ main {
 
 /* Cargo.toml style code block */
 .code-block {
-    background-color: #2D2D2D;
+    background-color: #081016;
     border-left: 4px solid var(--rust-primary);
     padding: 1rem;
     margin: 1.5rem 0;
@@ -218,7 +280,7 @@ a {
 a:hover {
     color: var(--rust-hover);
     text-shadow: 0 0 8px var(--rust-glow);
-    background-color: rgba(222, 165, 132, 0.1);
+    background-color: rgba(125, 255, 172, 0.08);
 }
 
 /* Underline animation */
@@ -246,7 +308,7 @@ a:visited {
 a:active, a:focus {
     color: var(--text-primary);
     outline: 1px dotted var(--rust-accent);
-    background-color: rgba(222, 165, 132, 0.2);
+    background-color: rgba(125, 255, 172, 0.16);
 }
 
 /* Special link styles for navigation */
@@ -258,7 +320,7 @@ nav a {
 
 nav a:hover {
     border: 1px solid var(--rust-accent);
-    background-color: rgba(222, 165, 132, 0.15);
+    background-color: rgba(125, 255, 172, 0.15);
     border-radius: 3px;
 }
 
@@ -295,25 +357,25 @@ blockquote {
     font-size: 1.2rem;
     color: var(--text-secondary);
     border-left: 3px solid var(--rust-primary);
-    background: rgba(37, 37, 37, 0.5);
+    background: rgba(11, 21, 28, 0.65);
     padding: 1.5rem 2rem;
     margin: 2rem 0;
     position: relative;
     line-height: 1.8;
     border-radius: 0 4px 4px 0;
-    box-shadow: 0 0 15px rgba(222, 165, 132, 0.1);
+    box-shadow: 0 0 18px rgba(93, 228, 255, 0.12);
     overflow: hidden;
 }
 
 blockquote::before {
-    content: '//';
+    content: '>';
     font-family: var(--main-font);
     font-size: 1.5rem;
-    color: var(--rust-glow);
+    color: var(--crt-cyan);
     position: absolute;
     left: 0.5rem;
     top: 0.5rem;
-    line-height: 1;
+    line-height: 1.2;
     opacity: 0.5;
 }
 
